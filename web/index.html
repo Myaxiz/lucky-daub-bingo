@@ -210,8 +210,10 @@ function newGame(){
 }
 function callNext(){
   if(!G.running||G.paused)return;
-  if(!G.bag.length){endGame(null);return}
-  const n=G.bag.pop();G.called.push(n);
+  clearTimeout(G.next);
+  let n;do{n=G.bag.pop()}while(n!==undefined&&G.called.includes(n));
+  if(n===undefined){endGame(null);return}
+  G.called.push(n);
   showBall(n);speak(n);
   if(G.auto)daubAll(G.me,n);
   G.bots.forEach(b=>botHear(b,n));
@@ -313,7 +315,7 @@ function playAd(done){
   const t=setInterval(()=>{s--;$('#adCount').textContent=s;if(s<=0){clearInterval(t);close();done()}},1000);
 }
 function pause(on){
-  if(!G||!G.running)return;G.paused=on;$('#pauseBtn').textContent=on?'Resume':'Pause';
+  if(!G||!G.running||G.paused===on)return;G.paused=on;$('#pauseBtn').textContent=on?'Resume':'Pause';
   if(on)clearTimeout(G.next);else G.next=later(callNext,600);
 }
 
