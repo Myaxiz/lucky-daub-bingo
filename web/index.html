@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lucky Daub Bingo</title>
+<meta name="claude:search" content="A playable 75-ball bingo game for phone or computer. Play solo against bots: choose how many cards and opponents, tap called numbers to daub them, and press Bingo when a row, column or diagonal is complete. Bright blue bingo-hall look with coloured balls, pink dauber ink, coins and a locked auto-daub premium feature.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a loud, friendly bingo hall on a Friday night.
+   IDEA: the paper card and the dauber; the caller's ball rack.
+   PICTURE: the live game itself: big called ball, white cards with pink ink daubs.
+   COLOUR and TYPE: hall blue ground, white cards, dauber pink accent, ball colours per letter; Lilita One + Nunito.
+   LAYOUT: phone first: caller, cards, sticky Bingo button; wide screens put caller and rivals left, cards right. */
+:root{color-scheme:light dark;--bg:light-dark(#1d44c8,#0b1a4f);--bg2:light-dark(#173aa9,#08133b);--ink:#fff;--paper:light-dark(#ffffff,#f3f5ff);--pink:#e6007e;--gold:#ffc927;--card-ink:#14204a;
+--B:#2f80ff;--I:#ff3b3b;--N:#9aa3b5;--G:#14a855;--O:#ff9d00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-image:radial-gradient(circle at 20% -10%,rgba(255,255,255,.18),transparent 45%),radial-gradient(circle at 110% 30%,rgba(230,0,126,.25),transparent 40%)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.disp{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;letter-spacing:.01em}
+.top{display:flex;align-items:center;gap:12px;padding:12px max(4vw,14px);flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(26px,5vw,36px);line-height:1.05;flex:1}
+.top h1 b{color:var(--gold);font-weight:400}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.25);border-radius:99px;padding:6px 14px;font-weight:800;white-space:nowrap}
+.coin{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c2,var(--gold) 55%,#c98a00);display:inline-block}
+.ghost{background:rgba(255,255,255,.14);border:0;border-radius:99px;padding:8px 14px;font-weight:800;min-height:44px}
+.game{display:grid;gap:16px;padding:0 max(4vw,14px) 110px;max-width:1240px;margin:0 auto}
+@media(min-width:900px){.game{grid-template-columns:340px minmax(0,1fr);align-items:start}}
+.panel{background:rgba(0,0,0,.2);border-radius:20px;padding:16px}
+.caller{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ball{--c:var(--N);width:var(--s,112px);height:var(--s,112px);border-radius:50%;flex:none;display:grid;place-items:center;
+background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75),transparent 32%),radial-gradient(circle at 50% 50%,var(--c) 60%,color-mix(in srgb,var(--c),#000 35%));box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.ball span{width:62%;height:62%;border-radius:50%;background:#fff;color:var(--card-ink);display:grid;place-items:center;line-height:.95;text-align:center;font-size:calc(var(--s,112px)*.22)}
+.ball small{display:block;font-size:.62em}
+.ball.empty{--c:#5b6da8}
+.ball.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3) rotate(-90deg)}to{transform:none}}
+.trail{display:flex;gap:6px;flex-wrap:wrap}
+.trail .ball{--s:44px;opacity:.9}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.lock{opacity:.85}
+.toggle[aria-pressed=true]{background:var(--pink)}
+h2{font-size:20px;margin:0 0 8px;font-weight:400}
+.bots{display:grid;gap:6px}
+.bot{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:12px;padding:8px 10px}
+.av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;flex:none}
+.bot .nm{flex:1;font-weight:800}
+.need{font-size:14px;white-space:nowrap;opacity:.9}
+.need.hot{color:var(--gold);font-weight:800}
+.board{display:grid;grid-template-columns:22px repeat(15,minmax(0,1fr));gap:2px;font-size:11px;font-weight:800;margin-top:8px}
+.board i{font-style:normal;text-align:center;border-radius:4px;padding:2px 0;background:rgba(255,255,255,.06);color:rgba(255,255,255,.45)}
+.board i.on{background:var(--gold);color:var(--card-ink)}
+.board b{font-family:"Lilita One";font-weight:400;text-align:center}
+details summary{cursor:pointer;font-weight:800;min-height:32px}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.card{background:var(--paper);color:var(--card-ink);border-radius:18px;padding:10px;box-shadow:0 10px 0 var(--bg2),0 14px 24px rgba(0,0,0,.3)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.hd{font-family:"Lilita One";text-align:center;color:#fff;border-radius:8px;font-size:22px;padding:2px 0}
+.cell{position:relative;aspect-ratio:1;border:0;border-radius:10px;background:#eef1fb;color:var(--card-ink);font-family:"Lilita One";font-size:clamp(18px,4.5vw,24px);display:grid;place-items:center;min-height:44px;padding:0}
+.cell::after{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.35),transparent 40%),var(--pink);opacity:0;transform:scale(.2);transition:transform .25s cubic-bezier(.2,1.6,.4,1),opacity .15s;mix-blend-mode:multiply}
+.cell.d::after{opacity:.85;transform:scale(1)}
+.cell.free{font-size:12px;font-family:Nunito;font-weight:800}
+.cell.win{background:var(--gold)}
+.cell.no{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.cname{display:flex;justify-content:space-between;font-weight:800;font-size:14px;padding:6px 4px 0;opacity:.75}
+.bingo{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(92vw,420px);min-height:64px;border:0;border-radius:99px;background:var(--gold);color:var(--card-ink);font-size:34px;box-shadow:0 6px 0 #c98a00,0 12px 24px rgba(0,0,0,.35);z-index:5}
+.bingo:active{transform:translateX(-50%) translateY(4px);box-shadow:0 2px 0 #c98a00}
+.bingo.ready{animation:glow 1s infinite alternate}
+.bingo:disabled{opacity:.5}
+@keyframes glow{to{box-shadow:0 6px 0 #c98a00,0 0 0 10px rgba(255,201,39,.35)}}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--card-ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:800;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw;text-align:center}
+.toast.on{opacity:1}
+.ov{position:fixed;inset:0;background:rgba(5,10,40,.7);display:none;place-items:center;padding:16px;z-index:10;overflow:auto}
+.ov.on{display:grid}
+.modal{background:var(--paper);color:var(--card-ink);border-radius:24px;padding:22px;width:min(100%,440px);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.modal h2{font-size:30px;line-height:1.05;margin-bottom:6px}
+.modal p{margin:6px 0 14px}
+.field{margin:14px 0}
+.field label{display:block;font-weight:800;margin-bottom:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-height:44px;border-radius:12px;border:2px solid #d4daf0;background:#fff;font-weight:800;color:var(--card-ink)}
+.seg button[aria-pressed=true]{border-color:var(--pink);background:#ffe3f2}
+.go{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--pink);color:#fff;font-size:24px;margin-top:8px}
+.alt{width:100%;min-height:48px;border-radius:14px;border:2px solid #d4daf0;background:#fff;color:var(--card-ink);font-weight:800;margin-top:8px}
+.note{font-size:13px;opacity:.7;margin-top:12px}
+.adbox{background:#14204a;color:#fff;border-radius:16px;padding:28px 16px;text-align:center;margin:10px 0}
+.adbox .disp{font-size:48px;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="disp">Lucky <b>Daub</b> Bingo</h1>
+  <span class="pill"><i class="coin"></i><span id="coins">0</span></span>
+  <button class="ghost" id="menuBtn">Lobby</button>
+</header>
+
+<main class="game">
+  <section>
+    <div class="panel">
+      <div class="caller">
+        <div class="ball empty" id="ball"><span class="disp" id="ballTxt">?</span></div>
+        <div>
+          <div style="font-weight:800;opacity:.8;font-size:14px">Last called</div>
+          <div class="trail" id="trail"></div>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="pill">Prize <i class="coin"></i><span id="pot">0</span></span>
+        <span class="pill">Calls <span id="calls">0</span>/75</span>
+      </div>
+      <div class="ctrl">
+        <button class="ghost" id="pauseBtn">Pause</button>
+        <button class="ghost toggle lock" id="autoBtn" aria-pressed="false">🔒 Auto-daub</button>
+        <button class="ghost toggle" id="voiceBtn" aria-pressed="true">Caller voice</button>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2 class="disp">Rivals</h2>
+      <div class="bots" id="bots"></div>
+      <details style="margin-top:12px"><summary>Called numbers board</summary><div class="board" id="board"></div></details>
+    </div>
+  </section>
+  <section class="cards" id="cards" aria-label="Your bingo cards"></section>
+</main>
+
+<button class="bingo disp" id="bingoBtn" disabled>BINGO!</button>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="ov" id="lobby"><div class="modal">
+  <h2 class="disp">New game</h2>
+  <p>Daub the called numbers on your cards. Finish a row, column or diagonal, then hit Bingo before a rival does.</p>
+  <div class="field"><label>Your cards (5 coins each)</label><div class="seg" data-opt="cards"></div></div>
+  <div class="field"><label>Rival bots</label><div class="seg" data-opt="bots"></div></div>
+  <div class="field"><label>Caller speed</label><div class="seg" data-opt="speed"></div></div>
+  <button class="go disp" id="playBtn">Play</button>
+  <button class="alt" id="freeCoins">Watch an ad for +50 coins</button>
+  <p class="note">Prototype: coins are play money with no cash value, and ads are placeholders. Your coins are saved in this browser only.</p>
+</div></div>
+
+<div class="ov" id="result"><div class="modal">
+  <h2 class="disp" id="resTitle"></h2>
+  <p id="resText"></p>
+  <button class="go disp" id="againBtn">Play again</button>
+  <button class="alt" id="toLobby">Change settings</button>
+</div></div>
+
+<div class="ov" id="shop"><div class="modal">
+  <h2 class="disp">Auto-daub</h2>
+  <p>Every called number is daubed for you on all your cards, so you never miss one. You still shout Bingo yourself.</p>
+  <button class="go disp" id="buyAuto">Unlock forever · 300 coins</button>
+  <button class="alt" id="adAuto">Watch an ad: free for this game</button>
+  <button class="alt" id="closeShop">Not now</button>
+</div></div>
+
+<div class="ov" id="ad"><div class="modal">
+  <h2 class="disp">Ad break</h2>
+  <div class="adbox"><div>Ad placeholder</div><div class="disp" id="adCount">5</div><div style="font-size:14px;opacity:.8">In the real app a short video ad plays here.</div></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const LET='BINGO', CARD_COST=5, AUTO_PRICE=300;
+const SPEEDS={Relaxed:5200,Normal:3600,Fast:2300};
+const BOT_POOL=[['Maggie','#e6007e'],['Earl','#14a855'],['Rosa','#ff9d00'],['Vic','#2f80ff'],['Pearl','#8a4dff'],['Frank','#ff3b3b']];
+
+/* ---------- storage (safe if unavailable) ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('ldb_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ldb_'+k,JSON.stringify(v))}catch(e){}}};
+const wallet={coins:store.get('coins',150),autoOwned:store.get('autoOwned',false)};
+const opts={cards:store.get('cards',1),bots:store.get('bots',4),speed:store.get('speed','Normal'),voice:store.get('voice',true)};
+const saveWallet=()=>{store.set('coins',wallet.coins);store.set('autoOwned',wallet.autoOwned);$('#coins').textContent=wallet.coins};
+
+/* ---------- pure game rules (reused later by the app and the multiplayer server) ---------- */
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const letter=n=>LET[(n-1)/15|0];
+function makeCard(){
+  const cols=[0,1,2,3,4].map(c=>shuffle(range(c*15+1,c*15+15)).slice(0,5));
+  const nums=[];for(let r=0;r<5;r++)for(let c=0;c<5;c++)nums.push(cols[c][r]);
+  nums[12]=0;return{nums,marks:nums.map(n=>n===0)};
+}
+const LINES=[];for(let i=0;i<5;i++){LINES.push(range(0,4).map(j=>i*5+j));LINES.push(range(0,4).map(j=>j*5+i))}
+LINES.push([0,6,12,18,24],[4,8,12,16,20]);
+const toGo=m=>Math.min(...LINES.map(l=>l.filter(i=>!m[i]).length));
+const winLine=m=>LINES.find(l=>l.every(i=>m[i]));
+
+/* ---------- game state ---------- */
+let G=null;
+const later=(fn,ms)=>{const t=setTimeout(fn,ms);G.timers.push(t);return t};
+function newGame(){
+  const cost=opts.cards*CARD_COST;
+  if(wallet.coins<cost){toast(`You need ${cost} coins. Watch an ad for more.`);return false}
+  wallet.coins-=cost;saveWallet();
+  if(G)G.timers.forEach(clearTimeout);
+  const bots=shuffle(BOT_POOL.slice()).slice(0,opts.bots).map(([name,col])=>({name,col,bot:true,skill:.6+Math.random()*.9,cards:Array.from({length:1+(Math.random()<.4)},makeCard)}));
+  const me={name:'You',bot:false,cards:Array.from({length:opts.cards},makeCard)};
+  const total=me.cards.length+bots.reduce((s,b)=>s+b.cards.length,0);
+  G={me,bots,bag:shuffle(range(1,75)),called:[],timers:[],running:true,paused:false,autoPass:false,auto:wallet.autoOwned,pot:total*CARD_COST,next:null};
+  renderAll();
+  G.next=later(callNext,900);
+  return true;
+}
+function callNext(){
+  if(!G.running||G.paused)return;
+  if(!G.bag.length){endGame(null);return}
+  const n=G.bag.pop();G.called.push(n);
+  showBall(n);speak(n);
+  if(G.auto)daubAll(G.me,n);
+  G.bots.forEach(b=>botHear(b,n));
+  renderBoard();renderBots();updateBingoBtn();
+  G.next=later(callNext,SPEEDS[opts.speed]);
+}
+function daubAll(p,n){p.cards.forEach((c,ci)=>{const i=c.nums.indexOf(n);if(i>=0){c.marks[i]=true;if(!p.bot)paintCell(ci,i)}})}
+function botHear(b,n){
+  later(()=>{
+    if(!G.running)return;
+    daubAll(b,n);renderBots();
+    if(!b.claiming&&b.cards.some(c=>winLine(c.marks))){
+      b.claiming=true;
+      later(()=>claim(b),(900+Math.random()*2200)*b.skill*SPEEDS[opts.speed]/3600);
+    }
+  },(300+Math.random()*900)*b.skill);
+}
+function claim(p){
+  if(!G.running)return;
+  const ci=p.cards.findIndex(c=>winLine(c.marks));
+  if(ci<0){toast('Not yet! You need a full line.');return}
+  endGame(p,ci);
+}
+function endGame(w,ci){
+  G.running=false;G.timers.forEach(clearTimeout);updateBingoBtn();
+  if(w&&!w.bot){
+    wallet.coins+=G.pot;saveWallet();
+    winLine(w.cards[ci].marks).forEach(i=>cellEl(ci,i).classList.add('win'));
+    $('#resTitle').textContent='BINGO! You win';
+    $('#resText').textContent=`You beat ${G.bots.length} rivals in ${G.called.length} calls and won ${G.pot} coins.`;
+  }else if(w){
+    $('#resTitle').textContent=`${w.name} got Bingo`;
+    const mine=Math.min(...G.me.cards.map(c=>toGo(c.marks)));
+    $('#resText').textContent=`${w.name} won after ${G.called.length} calls. You were ${mine} away from a line.`;
+  }else{$('#resTitle').textContent='No winner';$('#resText').textContent='All 75 balls were called. Your coins are refunded.';wallet.coins+=G.me.cards.length*CARD_COST;saveWallet()}
+  setTimeout(()=>open('result'),w&&!w.bot?1200:600);
+}
+
+/* ---------- rendering ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ballHTML=(n,s)=>`<div class="ball" style="--c:var(--${letter(n)});${s?'--s:'+s+'px':''}"><span class="disp"><span><small>${letter(n)}</small>${n}</span></span></div>`;
+function showBall(n){
+  const b=$('#ball');b.className='ball';b.style.setProperty('--c',`var(--${letter(n)})`);
+  $('#ballTxt').innerHTML=`<span><small>${letter(n)}</small>${n}</span>`;
+  void b.offsetWidth;b.classList.add('pop');
+  $('#trail').innerHTML=G.called.slice(-6,-1).reverse().map(x=>ballHTML(x,44)).join('');
+  $('#calls').textContent=G.called.length;
+}
+function renderCards(){
+  $('#cards').innerHTML=G.me.cards.map((c,ci)=>`<div class="card"><div class="grid">${[...LET].map(l=>`<div class="hd" style="background:var(--${l})">${l}</div>`).join('')}
+  ${c.nums.map((n,i)=>`<button class="cell${n?'':' free'}${c.marks[i]?' d':''}" data-c="${ci}" data-i="${i}" aria-label="${n?letter(n)+' '+n:'Free space'}">${n||'FREE'}</button>`).join('')}</div>
+  <div class="cname"><span>Card ${ci+1}</span><span id="need${ci}"></span></div></div>`).join('');
+  updateNeeds();
+}
+const cellEl=(ci,i)=>document.querySelector(`.cell[data-c="${ci}"][data-i="${i}"]`);
+function paintCell(ci,i){const e=cellEl(ci,i);if(e){e.classList.add('d');e.setAttribute('aria-pressed','true')}updateNeeds();updateBingoBtn()}
+function updateNeeds(){G.me.cards.forEach((c,ci)=>{const e=$('#need'+ci),t=toGo(c.marks);if(e)e.textContent=t?`${t} to go`:'Line complete!'})}
+function renderBots(){
+  $('#bots').innerHTML=G.bots.map(b=>{const t=Math.min(...b.cards.map(c=>toGo(c.marks)));
+    return `<div class="bot"><span class="av" style="background:${b.col}">${esc(b.name[0])}</span><span class="nm">${esc(b.name)} <small style="opacity:.7">· ${b.cards.length} card${b.cards.length>1?'s':''}</small></span><span class="need${t<=1?' hot':''}">${t?t+' to go':'Bingo!'}</span></div>`}).join('');
+}
+function renderBoard(){
+  const on=new Set(G.called);
+  $('#board').innerHTML=[...LET].map((l,r)=>`<b style="color:var(--${l})">${l}</b>`+range(r*15+1,r*15+15).map(n=>`<i class="${on.has(n)?'on':''}">${n}</i>`).join('')).join('');
+}
+function renderAll(){
+  const b=$('#ball');b.className='ball empty';$('#ballTxt').textContent='?';$('#trail').innerHTML='';
+  $('#calls').textContent=0;$('#pot').textContent=G.pot;
+  renderCards();renderBots();renderBoard();updateAuto();updateBingoBtn();$('#pauseBtn').textContent='Pause';
+}
+function updateBingoBtn(){
+  const b=$('#bingoBtn');b.disabled=!G||!G.running;
+  b.classList.toggle('ready',!!G&&G.running&&G.me.cards.some(c=>winLine(c.marks)));
+}
+function updateAuto(){
+  const unlocked=wallet.autoOwned||(G&&G.autoPass),b=$('#autoBtn');
+  b.textContent=(unlocked?'':'🔒 ')+'Auto-daub';b.classList.toggle('lock',!unlocked);
+  b.setAttribute('aria-pressed',String(!!(G&&G.auto)));
+}
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- sound and voice ---------- */
+function speak(n){
+  if(!opts.voice)return;
+  try{const u=new SpeechSynthesisUtterance(`${letter(n)}, ${n}`);u.rate=1.05;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+
+/* ---------- modals ---------- */
+function open(id){document.querySelectorAll('.ov').forEach(o=>o.classList.toggle('on',o.id===id));const f=document.querySelector('#'+id+' button');if(f)f.focus()}
+const close=()=>document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));
+const CHOICES={cards:[1,2,3,4],bots:[2,3,4,5,6],speed:Object.keys(SPEEDS)};
+function renderLobby(){
+  document.querySelectorAll('.seg').forEach(s=>{const k=s.dataset.opt;
+    s.innerHTML=CHOICES[k].map(v=>`<button data-v="${v}" aria-pressed="${opts[k]==v}">${v}</button>`).join('')});
+  $('#playBtn').textContent=`Play · ${opts.cards*CARD_COST} coins`;
+}
+function playAd(done){
+  open('ad');let s=5;$('#adCount').textContent=s;
+  const t=setInterval(()=>{s--;$('#adCount').textContent=s;if(s<=0){clearInterval(t);close();done()}},1000);
+}
+function pause(on){
+  if(!G||!G.running)return;G.paused=on;$('#pauseBtn').textContent=on?'Resume':'Pause';
+  if(on)clearTimeout(G.next);else G.next=later(callNext,600);
+}
+
+/* ---------- events ---------- */
+document.querySelectorAll('.seg').forEach(s=>s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const k=s.dataset.opt,v=b.dataset.v;opts[k]=k==='speed'?v:+v;store.set(k,opts[k]);renderLobby()}));
+$('#playBtn').addEventListener('click',()=>{if(newGame())close()});
+$('#freeCoins').addEventListener('click',()=>playAd(()=>{wallet.coins+=50;saveWallet();open('lobby');toast('+50 coins')}));
+$('#againBtn').addEventListener('click',()=>{if(newGame())close();else{renderLobby();open('lobby')}});
+$('#toLobby').addEventListener('click',()=>{renderLobby();open('lobby')});
+$('#menuBtn').addEventListener('click',()=>{pause(true);renderLobby();open('lobby')});
+$('#pauseBtn').addEventListener('click',()=>pause(!G.paused));
+$('#voiceBtn').addEventListener('click',e=>{opts.voice=!opts.voice;store.set('voice',opts.voice);e.currentTarget.setAttribute('aria-pressed',String(opts.voice));if(!opts.voice)try{speechSynthesis.cancel()}catch(x){}});
+$('#autoBtn').addEventListener('click',()=>{
+  if(!(wallet.autoOwned||G.autoPass)){pause(true);$('#buyAuto').disabled=wallet.coins<AUTO_PRICE;open('shop');return}
+  G.auto=!G.auto;if(G.auto)G.called.forEach(n=>daubAll(G.me,n));updateAuto();
+});
+const unlock=()=>{G.auto=true;G.called.forEach(n=>daubAll(G.me,n));updateAuto();close();pause(false)};
+$('#buyAuto').addEventListener('click',()=>{if(wallet.coins<AUTO_PRICE)return;wallet.coins-=AUTO_PRICE;wallet.autoOwned=true;saveWallet();toast('Auto-daub unlocked forever');unlock()});
+$('#adAuto').addEventListener('click',()=>playAd(()=>{G.autoPass=true;toast('Auto-daub on for this game');unlock()}));
+$('#closeShop').addEventListener('click',()=>{close();pause(false)});
+$('#cards').addEventListener('click',e=>{
+  const b=e.target.closest('.cell');if(!b||!G.running)return;
+  const c=G.me.cards[+b.dataset.c],i=+b.dataset.i,n=c.nums[i];
+  if(!n||c.marks[i])return;
+  if(!G.called.includes(n)){b.classList.remove('no');void b.offsetWidth;b.classList.add('no');toast(`${letter(n)} ${n} hasn't been called`);return}
+  c.marks[i]=true;paintCell(+b.dataset.c,i);
+});
+$('#bingoBtn').addEventListener('click',()=>G&&claim(G.me));
+
+/* ---------- start ---------- */
+saveWallet();$('#voiceBtn').setAttribute('aria-pressed',String(opts.voice));
+G={me:{cards:[makeCard()]},bots:[],called:[],timers:[],running:false,pot:0};
+renderAll();renderLobby();open('lobby');
+}
+</script>
+</body>
+</html>
