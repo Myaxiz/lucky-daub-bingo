@@ -27,6 +27,16 @@ A 75-ball bingo game for phone and desktop.
 
 ---
 
+## Asset Specs (Antigravity -> Claude handoff)
+
+- **Format**: PNG or WebP with transparency for balls, daubs, icons and sprites; SVG welcome for simple flat shapes. Export at 2x and 3x for crisp phone screens.
+- **App icon**: one `1024x1024` PNG, no transparency, at `assets/icon.png` (used by `@capacitor/assets` to generate every size).
+- **Splash screen**: `2732x2732` PNG at `assets/splash.png` (plus `assets/splash-dark.png` if a dark version is wanted); keep the logo inside the central `1200x1200` safe area.
+- **Store screenshots**: Google Play phone `1080x1920` or larger; App Store `1290x2796` (6.7") and `1242x2208` (5.5").
+- **Naming**: lowercase-kebab, grouped by folder (`assets/balls/ball-b.png`, `assets/ui/coin.png`). Note colours and fonts in `docs/style-guide.md`.
+
+---
+
 ## Coordination & Workflow Rules
 
 1. **Branch naming**: Use `<agent>/<short-topic>` (e.g., `claude/card-animations`, `gpt/engine-tests`, `antigravity/vite-capacitor-setup`). Never force-push `main`.
@@ -54,7 +64,7 @@ A 75-ball bingo game for phone and desktop.
 - [ ] `[todo]` **Claude** — Coin economy state, persistence (`localStorage` / Capacitor Preferences) and auto-daub entitlement logic
 - [ ] `[todo]` **Antigravity** — Art direction and style guide; card, ball, background and icon art in `assets/`
 - [ ] `[todo]` **Claude** — Integrate Antigravity's art, daub/win animations and sound effects (caller voice + SFX with mute)
-- [ ] `[todo]` **Claude** — Configure Capacitor for Android and iOS; wire AdMob rewarded/banner ads with a web mock fallback
+- [ ] `[todo]` **Claude** — Configure Capacitor for Android and iOS; wire AdMob rewarded ads (plus banner or interstitial, pending Tony's choice) with a web mock fallback
 - [ ] `[todo]` **GPT** — Review each Phase 2 PR
 
 ### Phase 3 — Publish (Web, Google Play, App Store)
