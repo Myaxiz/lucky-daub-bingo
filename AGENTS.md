@@ -62,7 +62,7 @@ A 75-ball bingo game for phone and desktop.
 - [ ] `[todo]` **Claude** — Scaffold Vite app + Vitest + lint scripts and split `web/index.html` into `src/engine/`, `src/ui/`, `src/services/`
 - [ ] `[todo]` **Claude** — Extract the pure engine (card generator, caller bag, win detection, numbers-to-go, bot AI) into `src/engine/` with unit tests
 - [ ] `[todo]` **Claude** — Coin economy state, persistence (`localStorage` / Capacitor Preferences) and auto-daub entitlement logic
-- [ ] `[todo]` **Antigravity** — Art direction and style guide; card, ball, background and icon art in `assets/`
+- [ ] `[handoff -> Claude]` **Antigravity** — Art direction and style guide; card, ball, background and icon art in `assets/` (`antigravity/art-direction-and-assets`)
 - [ ] `[todo]` **Claude** — Integrate Antigravity's art, daub/win animations and sound effects (caller voice + SFX with mute)
 - [ ] `[todo]` **Claude** — Configure Capacitor for Android and iOS; wire AdMob rewarded ads plus an occasional interstitial between games (no banners for now; maybe later) with a web mock fallback
 - [ ] `[todo]` **GPT** — Review each Phase 2 PR
