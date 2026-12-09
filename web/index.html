@@ -331,9 +331,11 @@ $('#pauseBtn').addEventListener('click',()=>pause(!G.paused));
 $('#voiceBtn').addEventListener('click',e=>{opts.voice=!opts.voice;store.set('voice',opts.voice);e.currentTarget.setAttribute('aria-pressed',String(opts.voice));if(!opts.voice)try{speechSynthesis.cancel()}catch(x){}});
 $('#autoBtn').addEventListener('click',()=>{
   if(!(wallet.autoOwned||G.autoPass)){pause(true);$('#buyAuto').disabled=wallet.coins<AUTO_PRICE;open('shop');return}
-  G.auto=!G.auto;if(G.auto)G.called.forEach(n=>daubAll(G.me,n));updateAuto();
+  G.auto=!G.auto;if(G.auto)catchUp();updateAuto();
 });
-const unlock=()=>{G.auto=true;G.called.forEach(n=>daubAll(G.me,n));updateAuto();close();pause(false)};
+const catchUp=()=>{const before=G.me.cards.reduce((t,c)=>t+c.marks.filter(Boolean).length,0);G.called.forEach(n=>daubAll(G.me,n));
+  const got=G.me.cards.reduce((t,c)=>t+c.marks.filter(Boolean).length,0)-before;if(got)toast(`Auto-daub caught ${got} number${got>1?'s':''} you missed`)};
+const unlock=()=>{G.auto=true;catchUp();updateAuto();close();pause(false)};
 $('#buyAuto').addEventListener('click',()=>{if(wallet.coins<AUTO_PRICE)return;wallet.coins-=AUTO_PRICE;wallet.autoOwned=true;saveWallet();toast('Auto-daub unlocked forever');unlock()});
 $('#adAuto').addEventListener('click',()=>playAd(()=>{G.autoPass=true;toast('Auto-daub on for this game');unlock()}));
 $('#closeShop').addEventListener('click',()=>{close();pause(false)});
