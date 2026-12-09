@@ -64,7 +64,7 @@ A 75-ball bingo game for phone and desktop.
 - [ ] `[todo]` **Claude** — Coin economy state, persistence (`localStorage` / Capacitor Preferences) and auto-daub entitlement logic
 - [ ] `[todo]` **Antigravity** — Art direction and style guide; card, ball, background and icon art in `assets/`
 - [ ] `[todo]` **Claude** — Integrate Antigravity's art, daub/win animations and sound effects (caller voice + SFX with mute)
-- [ ] `[todo]` **Claude** — Configure Capacitor for Android and iOS; wire AdMob rewarded ads (plus banner or interstitial, pending Tony's choice) with a web mock fallback
+- [ ] `[todo]` **Claude** — Configure Capacitor for Android and iOS; wire AdMob rewarded ads plus an occasional interstitial between games (no banners for now; maybe later) with a web mock fallback
 - [ ] `[todo]` **GPT** — Review each Phase 2 PR
 
 ### Phase 3 — Publish (Web, Google Play, App Store)
