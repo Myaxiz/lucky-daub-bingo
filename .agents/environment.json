@@ -1,0 +1,9 @@
+{
+  "install": "if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; elif [ -f package.json ]; then npm install --no-audit --no-fund; else node -v && npm -v; fi",
+  "terminals": [
+    {
+      "name": "Dev Server",
+      "command": "if [ -f package.json ]; then npm run dev; else python3 -m http.server 4173 --directory web; fi"
+    }
+  ]
+}
