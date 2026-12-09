@@ -1,6 +1,6 @@
 # AGENTS.md — Lucky Daub Bingo
 
-Shared coordination guide, roadmap, and ownership map for **Claude**, **GPT**, and **Antigravity** working together on **Lucky Daub Bingo** (working title).
+Shared coordination guide, roadmap, and ownership map for **Claude**, **GPT**, and **Antigravity (Gemini)** working together on **Lucky Daub Bingo** (working title).
 
 > **Source of truth**: Keep this file up to date whenever a task starts, changes owner, or finishes. `CLAUDE.md` points here so all agents read the same plan.
 
@@ -19,11 +19,11 @@ A 75-ball bingo game for phone and desktop.
 
 | Agent | Primary Ownership | Key Areas / Files (as repo grows) |
 | :--- | :--- | :--- |
-| **Claude** | **Architecture, UI/UX & Game Feel** | Visual design, layout, CSS/theming, animations, custom art & SFX integration, accessibility, mobile-first UX, copy, high-level architecture |
-| **GPT** | **Core Game Engine, Tests & Backend/Multiplayer** | Pure 75-ball game rules (`makeCard`, `LINES`, `toGo`, `winLine`, ball caller, bot AI), unit & logic tests, coin economy state/persistence, Phase 4 multiplayer server & data schema |
-| **Antigravity** | **Capacitor/Mobile Build, CI/Tooling, QA & Integration** | `.agents/environment.json`, Vite/bundler & Capacitor Android/iOS scaffolding, AdMob/native plugin wiring, GitHub Actions CI, cloud iOS build setup, end-to-end QA, PR integration |
+| **Claude** | **Code: game engine, architecture, app build, ads & multiplayer** | Pure game rules and bot AI (`src/engine/`), app structure and UI code (`src/ui/`), coin economy and persistence, Vite + Capacitor Android/iOS setup, AdMob wiring, CI and cloud iOS builds, multiplayer backend, unit tests |
+| **Antigravity (Gemini)** | **Art, images & visual style** | Art direction, card and ball designs, icons, backgrounds, app icon and splash screen, store screenshots and feature graphics, visual style guide (`assets/`, `docs/style-guide.md`) |
+| **GPT** | **Second opinion & code review** | Reviews PRs from Claude and Antigravity, flags bugs and risks, suggests alternatives on design decisions; does not own feature work unless handed a task |
 
-*Any agent may assist outside its primary lane if asked by the user or handed a task explicitly—just note cross-lane changes in the PR description.*
+*Any agent may assist outside its primary lane if asked by the user or handed a task explicitly; note cross-lane changes in the PR description. Art is delivered as files in `assets/` and Claude wires it into the code.*
 
 ---
 
@@ -49,21 +49,26 @@ A 75-ball bingo game for phone and desktop.
 - [x] `[done]` **Antigravity** — Repo-scoped cloud environment setup (`.agents/environment.json`), `AGENTS.md`, and `CLAUDE.md`
 
 ### Phase 2 — Real App (Web + Capacitor)
-- [ ] `[todo]` **Antigravity** — Scaffold Vite app + test runner (Vitest) + lint/format scripts and migrate `web/index.html` cleanly into structured source folders (`src/engine/`, `src/ui/`, `src/services/`)
-- [ ] `[todo]` **GPT** — Extract pure game engine (card generator, caller bag, win detection, numbers-to-go, bot AI) into `src/engine/` with comprehensive unit tests
-- [ ] `[todo]` **GPT** — Design & implement coin economy state, persistence layer (abstraction over `localStorage` / Capacitor Preferences), and auto-daub entitlement logic
-- [ ] `[todo]` **Claude** — Upgrade UI/UX, bingo-hall art direction, daub/win animations, and sound effects (caller voice + SFX with mute controls)
-- [ ] `[todo]` **Antigravity** — Configure Capacitor for Android and iOS, wire AdMob rewarded/interstitial plugin with web mock fallback, and document mobile build steps
+- [ ] `[todo]` **Claude** — Scaffold Vite app + Vitest + lint scripts and split `web/index.html` into `src/engine/`, `src/ui/`, `src/services/`
+- [ ] `[todo]` **Claude** — Extract the pure engine (card generator, caller bag, win detection, numbers-to-go, bot AI) into `src/engine/` with unit tests
+- [ ] `[todo]` **Claude** — Coin economy state, persistence (`localStorage` / Capacitor Preferences) and auto-daub entitlement logic
+- [ ] `[todo]` **Antigravity** — Art direction and style guide; card, ball, background and icon art in `assets/`
+- [ ] `[todo]` **Claude** — Integrate Antigravity's art, daub/win animations and sound effects (caller voice + SFX with mute)
+- [ ] `[todo]` **Claude** — Configure Capacitor for Android and iOS; wire AdMob rewarded/banner ads with a web mock fallback
+- [ ] `[todo]` **GPT** — Review each Phase 2 PR
 
 ### Phase 3 — Publish (Web, Google Play, App Store)
-- [ ] `[todo]` **Antigravity** — Set up GitHub Actions CI (lint, unit tests, production web build) and web hosting deployment
-- [ ] `[todo]` **Claude** — Polish onboarding, store listing copy/assets, privacy/play-money disclaimers, and responsive layouts across phone/tablet/desktop
-- [ ] `[todo]` **Antigravity** — Configure Android release signing/build (Google Play) and cloud iOS build pipeline (no local Mac required)
+- [ ] `[todo]` **Claude** — GitHub Actions CI (lint, tests, web build) and web hosting deployment
+- [ ] `[todo]` **Claude** — Android release signing and cloud iOS build pipeline (no Mac required)
+- [ ] `[todo]` **Antigravity** — App icon, splash screen, store screenshots and feature graphics
+- [ ] `[todo]` **Claude** — Store listing copy, privacy policy and play-money disclaimers
+- [ ] `[todo]` **GPT** — Pre-release review: bugs, store policy risks, privacy wording
 
 ### Phase 4 — Live Multiplayer
-- [ ] `[todo]` **GPT** — Evaluate & implement multiplayer backend (Firebase or Supabase): rooms, authoritative 75-ball caller, real-time daub/claim validation, and bot backfill
-- [ ] `[todo]` **Claude** — Design & build multiplayer lobby, live opponent list, reconnection states, and latency-tolerant claim UX
-- [ ] `[todo]` **Antigravity** — End-to-end multiplayer QA, CI integration tests, and production environment configuration
+- [ ] `[todo]` **Claude** — Multiplayer backend (Firebase or Supabase): rooms, server-side caller, daub/claim validation, bot backfill
+- [ ] `[todo]` **Claude** — Multiplayer lobby, live opponent list, reconnection and claim UX
+- [ ] `[todo]` **Antigravity** — Avatars and lobby art
+- [ ] `[todo]` **GPT** — Review the backend design and security of claim validation
 
 ---
 
